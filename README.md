@@ -4,7 +4,7 @@
 
 Join runs locally without a backend account. It brings human and agent intentions into one review before a JSON remote configuration reaches Flagsmith. It preserves independent field edits, makes competing values explicit, and returns the reviewed result to an authorized native workflow.
 
-[Get v1.3.0](https://github.com/igoreydman/join-flagsmith/releases/tag/v1.3.0) · [Full user and agent guide](rooms/README.md) · [Project setup skill](rooms/skills/flagsmith-project/SKILL.md)
+[Get v1.3.1](https://github.com/igoreydman/join-flagsmith/releases/tag/v1.3.1) · [Full user and agent guide](rooms/README.md) · [Project setup skill](rooms/skills/flagsmith-project/SKILL.md)
 
 ![Interactive JSON review with independent intentions and explicit choices](docs/images/review-desktop.png)
 
@@ -82,15 +82,15 @@ Mobile layout capture; the local service still needs a reachable authorized host
 
 ### Install the versioned archive into another project
 
-Download [`join-flagsmith-1.3.0.tgz`](https://github.com/igoreydman/join-flagsmith/releases/download/v1.3.0/join-flagsmith-1.3.0.tgz) from GitHub Releases, then run from the target project:
+Download [`join-flagsmith-1.3.1.tgz`](https://github.com/igoreydman/join-flagsmith/releases/download/v1.3.1/join-flagsmith-1.3.1.tgz) from GitHub Releases, then run from the target project:
 
 ```sh
-npm install /absolute/path/join-flagsmith-1.3.0.tgz
+npm install /absolute/path/join-flagsmith-1.3.1.tgz
 npx --no-install join-room init
 npx --no-install join-room serve
 ```
 
-Distribution is through this repository and its release archive. No npm registry publication is required. The [release checksum](https://github.com/igoreydman/join-flagsmith/releases/download/v1.3.0/SHA256SUMS) identifies the packaged asset.
+Distribution is through this repository and its release archive. No npm registry publication is required. The [release checksum](https://github.com/igoreydman/join-flagsmith/releases/download/v1.3.1/SHA256SUMS) identifies the packaged asset.
 
 ### Connect an agent to a JSON review
 

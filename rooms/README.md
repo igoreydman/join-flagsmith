@@ -18,7 +18,7 @@ Initialization creates private, gitignored project state and is safe to repeat. 
 Or install the local archive into your project:
 
 ```sh
-npm install /absolute/path/join-flagsmith-1.3.0.tgz
+npm install /absolute/path/join-flagsmith-1.3.1.tgz
 npx --no-install join-room init
 npx --no-install join-room serve
 ```

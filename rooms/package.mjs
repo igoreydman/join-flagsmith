@@ -35,7 +35,7 @@ try{
   await fs.copyFile(path.join(here,'README.md'),path.join(staging,'README.md'));
   await fs.chmod(path.join(staging,'rooms/agent.mjs'),0o755);
   const metadata={
-    name:'join-flagsmith',version:'1.3.0',private:true,type:'module',
+    name:'join-flagsmith',version:'1.3.1',private:true,type:'module',
     description:'Local shared JSON change rooms for Flagsmith humans and agents.',
     license:'MIT',engines:{node:'>=20'},
     bin:{'join-room':'rooms/agent.mjs'},
