@@ -133,6 +133,8 @@ node --test rooms/test/*.test.mjs
 node rooms/package.mjs /absolute/output-directory
 ```
 
+Running the contract suite also requires Git for the cloud-session ignore-rule check; Git is not a runtime dependency.
+
 The package contains source, contract tests, fonts and their licenses, deployment examples and the agent skill. The optional native integration/sample checks need their documented owned fixture prerequisites.
 
 [MIT License](LICENSE). Join is an independent addon; Flagsmith remains the source of configuration authority.
