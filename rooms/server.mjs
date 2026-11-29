@@ -145,10 +145,10 @@ export async function start({port=4331,directory=path.join(here,'../.flaggrid/ro
         }
       }
       if(url.pathname.startsWith('/api/'))throw new RoomError('Endpoint not found.',404);
-      let file=url.pathname==='/'||url.pathname==='/welcome'||url.pathname.startsWith('/room/')?'index.html':url.pathname.slice(1);
+      let file=url.pathname==='/hero'?'hero.html':url.pathname==='/'||url.pathname==='/welcome'||url.pathname.startsWith('/room/')?'index.html':url.pathname.slice(1);
       if(file.startsWith('fonts/')){const name=path.basename(file);if(!/^[a-z0-9.-]+\.woff2$/.test(name))throw new RoomError('Not found.',404);const bytes=await fs.readFile(path.join(here,'../src/web/fonts',name));res.writeHead(200,{'Content-Type':'font/woff2','Cache-Control':'public,max-age=86400'});return res.end(bytes);}
-      if(!['index.html','app.js','style.css','workspace.js','experience.js','experience.css','change-review.js','change-review.css','receipt.js','json.js'].includes(file))throw new RoomError('Not found.',404);
-      const bytes=await fs.readFile(file==='receipt.js'?path.join(here,'lib/receipt.mjs'):path.join(here,'web',file));res.writeHead(200,{'Content-Type':file.endsWith('html')?'text/html':file.endsWith('css')?'text/css':'text/javascript','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'"});res.end(bytes);
+      if(!['hero.html','hero.js','index.html','app.js','style.css','workspace.js','experience.js','experience.css','change-review.js','change-review.css','receipt.js','json.js'].includes(file))throw new RoomError('Not found.',404);
+      const bytes=await fs.readFile(file==='receipt.js'?path.join(here,'lib/receipt.mjs'):path.join(here,'web',file));res.writeHead(200,{'Content-Type':file.endsWith('html')?'text/html':file.endsWith('css')?'text/css':'text/javascript','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'"});res.end(bytes);
     }catch(error){reply(error.status??502,{error:error.message,code:error.code??'source_unavailable'});}
   });
   server.once('close',releaseLock);

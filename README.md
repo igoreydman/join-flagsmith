@@ -4,7 +4,7 @@
 
 Join runs locally without a backend account. It brings human and agent intentions into one review before a JSON remote configuration reaches Flagsmith. It preserves independent field edits, makes competing values explicit, and returns the reviewed result to an authorized native workflow.
 
-[Get v1.3.1](https://github.com/igoreydman/join-flagsmith/releases/tag/v1.3.1) · [Full user and agent guide](rooms/README.md) · [Project setup skill](rooms/skills/flagsmith-project/SKILL.md)
+[Get v1.3.2](https://github.com/igoreydman/join-flagsmith/releases/tag/v1.3.2) · [Full user and agent guide](rooms/README.md) · [Project setup skill](rooms/skills/flagsmith-project/SKILL.md)
 
 ![Interactive JSON review with independent intentions and explicit choices](docs/images/review-desktop.png)
 
@@ -57,7 +57,7 @@ node rooms/agent.mjs init
 node rooms/agent.mjs serve
 ```
 
-Open the URL printed by `serve`. Initialization creates a private, Git-ignored `.join/` workspace and can be repeated without replacing saved reviews. This is a local service: its localhost link works on that computer.
+Open the URL printed by `serve`. Add `/hero` to that origin for an interactive introduction: combine two illustrative intentions with the real merge engine, then continue to manual or agent setup. Initialization creates a private, Git-ignored `.join/` workspace and can be repeated without replacing saved reviews. This is a local service: its localhost link works on that computer.
 
 1. **Connect Flagsmith** with its instance URL and an existing authorized management credential. An SDK environment key is not a management credential.
 2. Choose a project, environment and JSON configuration. The interface discovers the IDs.
@@ -82,15 +82,15 @@ Mobile layout capture; the local service still needs a reachable authorized host
 
 ### Install the versioned archive into another project
 
-Download [`join-flagsmith-1.3.1.tgz`](https://github.com/igoreydman/join-flagsmith/releases/download/v1.3.1/join-flagsmith-1.3.1.tgz) from GitHub Releases, then run from the target project:
+Download [`join-flagsmith-1.3.2.tgz`](https://github.com/igoreydman/join-flagsmith/releases/download/v1.3.2/join-flagsmith-1.3.2.tgz) from GitHub Releases, then run from the target project:
 
 ```sh
-npm install /absolute/path/join-flagsmith-1.3.1.tgz
+npm install /absolute/path/join-flagsmith-1.3.2.tgz
 npx --no-install join-room init
 npx --no-install join-room serve
 ```
 
-Distribution is through this repository and its release archive. No npm registry publication is required. The [release checksum](https://github.com/igoreydman/join-flagsmith/releases/download/v1.3.1/SHA256SUMS) identifies the packaged asset.
+Distribution is through this repository and its release archive. No npm registry publication is required. The [release checksum](https://github.com/igoreydman/join-flagsmith/releases/download/v1.3.2/SHA256SUMS) identifies the packaged asset.
 
 ### Connect an agent to a JSON review
 
@@ -116,6 +116,12 @@ For the optional Loom visual treatment, export with `npx --no-install join-room 
 The interactive export carries actual review data and merge logic. It can inspect and choose values offline. Native publication still requires an authorized agent, current source checks and the native workflow. A static receipt records the observed timestamp and scope; it is not continuous verification.
 
 Optional [Supabase Free setup](rooms/deploy/SUPABASE.md) supports private, owner-isolated review and decision bundles. Local use needs no Supabase account. Managed storage handles bundles and authentication only. It does not host a remotely reachable Join interface, host the coordinator, or make localhost reachable from a phone. The phone artifact-host path has not been verified on a real device. It needs existing provider authorization and verified Free-plan eligibility; setup does not authorize a paid upgrade. Access and rotating refresh tokens stay in private, Git-ignored files.
+
+### Temporary HTTPS rehearsal
+
+For an owned synthetic review, the optional [temporary preview helper](rooms/deploy/ANYWHERE.md) can expose one capability-protected review through a separately authorized temporary HTTPS tunnel and return choices through the actual agent CLI. Keep both processes running. Anyone with that capability link can inspect and return the synthetic review’s choices. Never tunnel the trusted-local main workspace.
+
+This is a bounded engineering rehearsal, with no native target, general API proxy, permanent URL or uptime guarantee. It is not a complete production service for access from anywhere. An external HTTPS browser check and a mobile viewport do not establish physical iPhone access or compatibility with an in-conversation host.
 
 ## Tested boundaries
 
