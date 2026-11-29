@@ -121,7 +121,7 @@ Optional [Supabase Free setup](rooms/deploy/SUPABASE.md) supports private, owner
 
 For an owned synthetic review, the optional [temporary preview helper](rooms/deploy/ANYWHERE.md) can expose one capability-protected review through a separately authorized temporary HTTPS tunnel and return choices through the actual agent CLI. Keep both processes running. Anyone with that capability link can inspect and return the synthetic review’s choices. Never tunnel the trusted-local main workspace.
 
-This is a bounded engineering rehearsal, with no native target, general API proxy, permanent URL or uptime guarantee. It is not a complete production service for access from anywhere. An external HTTPS browser check and a mobile viewport do not establish physical iPhone access or compatibility with an in-conversation host.
+This is a bounded engineering rehearsal, with no general API proxy, native publication from the browser, permanent URL or uptime guarantee. Explicit sharing opt-in can expose one specifically authorized native review; an authorized agent separately prepares, applies and verifies under native gates. It is not a complete production service for access from anywhere. An external HTTPS browser check and a mobile viewport do not establish physical iPhone access or compatibility with an in-conversation host.
 
 ## Tested boundaries
 
