@@ -1,35 +1,89 @@
-const root=document.getElementById('join-portable-review'),app=root.querySelector('.jp-app'),r=payload.receipt;
-const editable=r.review.status==='review'&&!r.review.archived;
+const root=document.getElementById('join-portable-review'),app=root.querySelector('.jp-app');
+let r=payload.receipt,editable=r.review.status==='review'&&!r.review.archived;
+const originalRoom=r.review.id;
+let capturedVisuals=typeof reviewVisuals==='undefined'?null:reviewVisuals;
 const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const display=value=>!value?'Choose':!value.present?'Removed':typeof value.value==='string'?JSON.stringify(value.value):typeof value.value==='object'?JSON.stringify(value.value):String(value.value);
-const names=ids=>ids.map(id=>id==='original'?'Original value':id==='flagsmith'?'Flagsmith source':r.contributors.find(p=>p.actor.id===id)?.actor.name??id).join(' + ');
+const names=ids=>(ids??[]).map(id=>id==='original'?'Original value':id==='flagsmith'?'Flagsmith source':r.contributors.find(p=>p.actor.id===id)?.actor.name??id).join(' + ');
 const labels=path=>r.changes.find(c=>c.path===path)?.label??r.decisions.find(c=>c.path===path)?.label??path.split('/').at(-1)?.replaceAll('_',' ')??'Configuration';
-let resolutions={...payload.resolutions},selected=null,notice='',mode='review';
-const identity=r.review.id+':'+r.review.revision+':'+hash(r.baseline);
-let fieldsOpen=window.matchMedia('(min-width:621px)').matches;
-function restore(saved){const data=saved?.privateContent;if(data?.identity===identity&&editable){const candidates=mergeDocuments(r.baseline,payload.variants,{}).conflicts;resolutions={...payload.resolutions};for(const[path,choice]of Object.entries(data.resolutions??{}))if(candidates.some(c=>c.path===path&&c.choices.some(v=>v.id===choice)))resolutions[path]=choice;selected=typeof data.selected==='string'?data.selected:null;}}
+let resolutions={...payload.resolutions},selected=null,notice='',sending=false,transportState={state:'review'},transportLocked=false,unsubscribe=null,subscribedTransport=null;
+let identity=r.review.id+':'+r.review.revision+':'+hash(r.baseline);
+function restore(saved){const data=saved?.privateContent;if(data?.identity===identity&&editable&&!transportLocked){const candidates=mergeDocuments(r.baseline,payload.variants,{}).conflicts;resolutions={...payload.resolutions};for(const[path,choice]of Object.entries(data.resolutions??{}))if(candidates.some(c=>c.path===path&&c.choices.some(v=>v.id===choice)))resolutions[path]=choice;selected=typeof data.selected==='string'?data.selected:null;}}
 restore(window.openai?.widgetState);
 function result(){return mergeDocuments(r.baseline,payload.variants,resolutions);}
 function bundle(){const merged=result();return {schema:'join.review-decision/v1',room:r.review.id,revision:r.review.revision,sourceHash:hash(payload.current),baselineHash:hash(r.baseline),resultHash:hash(merged.document),resolutions:{...resolutions},document:merged.document};}
 function persist(){const current=bundle(),modelContent={room:current.room,revision:current.revision,resolutions:current.resolutions,resultHash:current.resultHash};window.openai?.setWidgetState?.({modelContent,privateContent:{identity,resolutions,selected}})?.catch(()=>{});}
 function rows(merged){const all=new Map(merged.conflicts.map(c=>[c.path,{path:c.path,before:c.base,after:c.choices.find(v=>v.id===c.selected),actors:[...new Set(c.choices.flatMap(v=>v.actors).filter(id=>id!=='original'))],conflict:c}]));for(const c of merged.changes)all.set(c.path,{...all.get(c.path),...c});return [...all.values()];}
+function applyFreshReview(fresh){
+ if(!fresh||fresh.schema!=='join.portable-review/v1'||fresh.receipt?.review?.id!==originalRoom||!Array.isArray(fresh.variants))throw Error('The updated review does not belong to this task.');
+ const merged=mergeDocuments(fresh.receipt.baseline,fresh.variants,fresh.resolutions??{});
+ if(hash(merged.document)!==fresh.receipt.result.sha256)throw Error('The updated review result does not match its receipt.');
+ const oldIdentity=identity;
+ for(const key of ['schema','receipt','variants','current','resolutions'])payload[key]=structuredClone(fresh[key]);
+ r=payload.receipt;editable=r.review.status==='review'&&!r.review.archived;identity=r.review.id+':'+r.review.revision+':'+hash(r.baseline);
+ if(capturedVisuals&&(capturedVisuals.baseline?.documentHash!==hash(r.baseline)||(capturedVisuals.proposals??[]).some(c=>{const variant=payload.variants.find(v=>v.id===c.actorId);return !variant||hash(variant.document)!==c.documentHash;})))capturedVisuals=null;
+ resolutions={...payload.resolutions};if(identity!==oldIdentity)notice='';
+}
+function setTransportState(update){
+ if(!update||typeof update!=='object')return;
+ try{
+  if(update.room&&update.room!==originalRoom)throw Error('The returned state belongs to another review.');
+  if(update.review)applyFreshReview(update.review);
+  const next={...update};
+  if(['native-verified','verified'].includes(next.state)&&!r.verification)throw Error('A recorded native verification was not supplied.');
+  transportState=next;
+  transportLocked=!!next.submitted||['accepted','waiting','waiting_agent','native-prepared','prepared','applying','local-result','local_result','native-verified','verified','expired','archived','review-changed','review_changed'].includes(next.state);
+  sending=false;notice='';render();
+ }catch(error){sending=false;transportState={state:'error',message:error.message,recoverable:true,submitted:transportLocked};render();}
+}
+function installTransport(){
+ const transport=window.joinReviewTransport;if(!transport||transport===subscribedTransport)return;
+ unsubscribe?.();subscribedTransport=transport;
+ if(typeof transport.subscribe==='function')unsubscribe=transport.subscribe(setTransportState);
+}
+function sceneMode(){
+ const state=transportState.state;
+ if(['accepted','waiting','waiting_agent','native-prepared','prepared','applying'].includes(state)||state==='error'&&transportState.submitted)return 'handoff';
+ if(['local-result','local_result','native-verified','verified','archived'].includes(state)||r.review.archived)return 'result';
+ if(!editable)return r.target&&!r.verification?'handoff':'result';
+ return 'review';
+}
 function render(){
- const merged=result(),fields=rows(merged);selected=fields.some(c=>c.path===selected)?selected:fields.find(c=>c.conflict&&!c.conflict.selected)?.path??fields[0]?.path;const field=fields.find(c=>c.path===selected),conflict=field?.conflict;
- const status=r.review.practice?'Local practice':r.verification?'Recorded native verification':editable?'Review changes':'Recorded review';
- const waiting=r.result.waitingActors.length,ready=!merged.unresolved&&!waiting;
- const context=r.target?[r.target.projectName,r.target.environmentName,r.target.featureName].filter(Boolean).join(' / '):'Shared JSON configuration';
- if(mode==='intro'){
-  const independent=merged.changes.filter(c=>!c.resolved),decision=merged.conflicts[0];
-  app.innerHTML=`<header class="jp-header"><div class="jp-brand">join<span>.</span></div><div class="jp-status">Your review, wherever you work</div></header><main class="jp-body jp-intro"><div class="jp-pitch"><div class="jp-eyebrow">People + their agents</div><h1>Separate edits.<br>One shared result.</h1><p class="jp-lede">Keep independent changes. Make disagreements clear. Continue building your project.</p><button class="jp-primary" data-action="review">${editable?'Review these changes':'Inspect the recorded review'}</button><p class="jp-intro-note">${r.contributors.length} contributors · ${independent.length} independent changes · ${merged.conflicts.length} ${merged.conflicts.length===1?'shared decision':'shared decisions'}</p></div><section class="jp-flow" aria-label="Actual contribution flow"><div class="jp-flow-label">THIS REVIEW · ${e(r.review.title)}</div><div class="jp-inputs">${r.contributors.map(p=>`<div class="jp-flow-input"><strong>${e(p.actor.name)}</strong><span>${p.changes.length} intended ${p.changes.length===1?'change':'changes'}</span>${p.changes.slice(0,2).map(c=>`<div><code>${e(c.path.split('/').at(-1))}</code><b>${e(c.op==='remove'?'Removed':JSON.stringify(c.value))}</b></div>`).join('')}</div>`).join('')}</div><div class="jp-flow-line"><span>Independent edits combine</span><span aria-hidden="true">↓</span></div><div class="jp-flow-result"><div class="jp-flow-result-head"><span>One reviewed configuration</span><strong>${merged.conflicts.length?merged.unresolved?'Your choice stays explicit':'Decision recorded':'Changes preserved'}</strong></div>${independent.slice(0,3).map(c=>`<div><code>${e(labels(c.path))}</code><b>${e(display(c.after))}</b></div>`).join('')}${decision?`<div class="jp-flow-decision"><span>${e(labels(decision.path))}</span><strong>${decision.selected?e(display(decision.choices.find(c=>c.id===decision.selected))):'Choose in review'}</strong></div>`:''}</div></section></main><footer class="jp-foot"><span>Use your agent, or review it yourself.</span><span>Native permissions stay in Flagsmith.</span></footer>`;return;
- }
- const detail=field?`<div class="jp-eyebrow">${conflict?'Shared decision':'Independent change'}</div><h2>${e(labels(field.path))}</h2><div class="jp-path">${e(field.path||'/')}</div>${conflict?`<div class="jp-choices" style="margin-top:20px">${conflict.choices.map(c=>`<button class="jp-choice" data-choice="${e(c.id)}" aria-pressed="${c.id===conflict.selected}" ${editable?'':'disabled'}><span class="jp-choice-label">${e(names(c.actors))}${c.id===conflict.selected?' · Selected':''}</span><span class="jp-choice-value">${e(display(c))}</span></button>`).join('')}</div>`:`<div class="jp-values"><div><small>Baseline</small><pre>${e(display(field.before))}</pre></div><span aria-hidden="true">→</span><div><small>Reviewed result</small><pre>${e(display(field.after))}</pre></div></div>`}<div class="jp-reason">${r.contributors.filter(p=>field.actors.includes(p.actor.id)).map(p=>{const reason=p.changes.find(c=>c.path===field.path)?.reason||p.summary;return reason?`<p><strong>${e(p.actor.name)}</strong> · ${e(reason)}</p>`:'';}).join('')}${field.actors.includes('flagsmith')?'<p>Checked native source change.</p>':''}</div>`:'<div class="jp-empty">No changes were submitted. The baseline is retained.</div>';
- app.innerHTML=`<header class="jp-header"><button class="jp-home" data-action="intro" aria-label="About Join"><span class="jp-brand">join<span>.</span></span></button><div class="jp-status">${e(status)}</div></header><main class="jp-body"><div class="jp-eyebrow">Your project. One clear result.</div><h1>${e(r.review.title)}</h1><p class="jp-subtitle">${e(context)}</p><div class="jp-contributors">${r.contributors.map(p=>`<div class="jp-person"><span class="jp-initial">${e(p.actor.name.slice(0,1))}</span><span>${e(p.actor.name)}<small>${p.actor.kind==='human'?'Human':'Agent'} · ${p.changes.length} ${p.changes.length===1?'edit':'edits'}</small></span></div>`).join('')}</div><section class="jp-work" aria-label="Field-by-field review"><aside class="jp-detail" aria-label="Selected field">${detail}</aside><div class="jp-summary"><div><strong>${merged.unresolved?merged.unresolved+' '+(merged.unresolved===1?'decision to make':'decisions to make'):waiting?'Awaiting '+waiting+' contributors':editable?'Ready to continue':'Exact result preserved'}</strong><small>${r.verification?'Native read-back recorded '+e(r.verification.at):r.review.practice?'Local practice · no native configuration changed.':!editable?'Local JSON result recorded. No native publication is established.':'Changes here remain local until your authorized agent resumes.'}</small></div><div class="jp-actions"><button class="jp-secondary" data-action="download">Export ${editable?'decision':'result'}</button>${editable?`<button class="jp-primary" data-action="continue" ${ready?'':'disabled'}>${window.openai?.sendFollowUpMessage?'Continue with agent':'Copy agent task'}</button>`:''}</div></div><details class="jp-list" ${fieldsOpen?'open':''}><summary class="jp-fields-toggle">All changes (${fields.length})</summary><div class="jp-list-content"><div class="jp-list-title"><span>${fields.length} changed fields</span><span>${merged.unresolved} ${merged.unresolved===1?'decision':'decisions'} remaining</span></div>${fields.map(f=>`<button class="jp-field ${f.path===selected?'is-selected':''}" data-field="${e(f.path)}" aria-pressed="${f.path===selected}"><span><strong>${e(labels(f.path))}</strong><small>${e(names(f.actors))}</small></span><span class="jp-field-value">${e(display(f.after))}</span></button>`).join('')}</div></details></section><div class="jp-notice" role="status" aria-live="polite">${e(notice)}</div><details><summary>Inspect the exact ${editable?'reviewed':'recorded'} result</summary><pre class="jp-json">${e(JSON.stringify(merged.document,null,2))}</pre><div class="jp-hash">SHA256 · ${e(hash(merged.document))}</div></details><details><summary>${editable?'How your agent continues':'Verification record'}</summary><div class="jp-return">${editable?'Your agent rechecks the saved revision, source and result hash. Native publication still requires its existing authorization and Flagsmith permissions.':r.verification?'The native configuration matched at the recorded timestamp. This view is not continuous monitoring.':'This is a recorded JSON result. Native publication is not established.'}</div></details></main><footer class="jp-foot"><span>Review travels with you. Publishing stays in Flagsmith.</span><span>Revision ${r.review.revision} · ${e(r.review.id.slice(0,8))}</span></footer>`;
+ const merged=result(),fields=rows(merged);selected=fields.some(f=>f.path===selected)?selected:fields.find(f=>f.conflict&&!f.conflict.selected)?.path??fields[0]?.path;
+ const open=[...app.querySelectorAll('details')].filter(x=>x.open).map(x=>x.hasAttribute('data-inspection')?'inspection':x.className);
+ app.innerHTML=renderReviewScene({receipt:r,visualContext:capturedVisuals,result:{...merged,sha256:hash(merged.document)},rows:fields,activePath:selected,editable:editable&&!transportLocked,ready:fields.length>0&&!merged.unresolved&&!r.result.waitingActors.length&&!transportLocked,waiting:r.result.waitingActors,busy:sending,busyLabel:'Returning decision…',readyLabel:'Ready to continue',notice,transportState,continueAction:'continue',continueLabel:window.joinReviewTransport?.label??(window.openai?.sendFollowUpMessage?'Continue with agent':'Copy agent task'),mode:sceneMode()},{esc:e,label:labels,value:display,names});
+ for(const detail of app.querySelectorAll('details'))if(open.includes(detail.hasAttribute('data-inspection')?'inspection':detail.className))detail.open=true;
+ requestAnimationFrame(()=>layoutReviewScene(app));
 }
 function download(value,name){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-root.addEventListener('toggle',event=>{if(event.target.matches('.jp-list'))fieldsOpen=event.target.open;},true);
-root.addEventListener('click',async event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.action==='review'||button.dataset.action==='intro'){mode=button.dataset.action==='review'?'review':'intro';render();return;}if(button.hasAttribute('data-field')){selected=button.dataset.field;render();persist();return;}if(button.hasAttribute('data-choice')&&editable){resolutions[selected]=button.dataset.choice;notice='Decision saved in this review.';render();persist();root.querySelector('[data-choice="'+button.dataset.choice+'"]')?.focus({preventScroll:true});return;}
- if(button.dataset.action==='download'){download(editable?bundle():r,'join-'+r.review.id+(editable?'-decision':'-receipt')+'.json');notice='Exported exact '+(editable?'decision bundle.':'recorded receipt.');render();return;}
- if(button.dataset.action==='continue'&&editable){const decision=bundle();if(result().unresolved||r.result.waitingActors.length)return;const prompt='Continue the existing Join review using this exact decision bundle. Read the installed join-room help/agent guide; run `join-room resume decision.json` with this JSON. Re-read current review first and refuse a changed revision/source/hash. Do not infer new publishing authority. Prepare and retrieve the result; apply only when already authorized, respecting native Flagsmith approval, then verify and return a fresh result.\n'+JSON.stringify(decision);try{if(window.openai?.sendFollowUpMessage){await window.openai.sendFollowUpMessage({prompt,title:'Continue the reviewed changes'});notice='Sent to your agent. Native changes have not been made by this view.';}else{await navigator.clipboard.writeText(prompt);notice='Agent task copied. Give it to the agent already working on your project.';}}catch{download(decision,'join-'+r.review.id+'-decision.json');notice='Exported the decision for your agent; direct continuation is unavailable here.';}render();}
+function inspect(){const detail=app.querySelector('[data-inspection]');if(detail){detail.open=true;detail.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});detail.querySelector('summary')?.focus({preventScroll:true});}}
+function continuationPrompt(decision){return 'Continue the existing Join review using this exact decision bundle. Read the installed join-room help/agent guide; run `join-room resume decision.json` with this JSON. Re-read current review first and refuse a changed revision/source/hash. Do not infer new publishing authority. Prepare and retrieve the result; apply only when already authorized, respecting native Flagsmith approval, then verify and return a fresh result.\n'+JSON.stringify(decision);}
+window.joinReview={setTransportState,getDecision:()=>structuredClone(bundle())};
+root.addEventListener('click',async event=>{
+ const button=event.target.closest('button');if(!button||button.disabled)return;
+ if(button.dataset.action==='inspect'||button.dataset.action==='intro'){inspect();return;}
+ if(button.dataset.action==='focus'||button.hasAttribute('data-field')){selected=button.dataset.field??button.dataset.path;render();persist();app.querySelector('.jp-decision-heading')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'nearest'});return;}
+ if(button.hasAttribute('data-choice')&&editable&&!transportLocked&&!sending){const path=button.dataset.path??selected;const conflict=result().conflicts.find(c=>c.path===path);if(!conflict?.choices.some(c=>c.id===button.dataset.choice))return;selected=path;resolutions[path]=button.dataset.choice;notice='';render();persist();[...app.querySelectorAll('[data-choice]')].find(b=>b.dataset.choice===button.dataset.choice&&b.dataset.path===path)?.focus({preventScroll:true});return;}
+ if(button.dataset.action==='download'){download(editable&&!transportLocked?bundle():r,'join-'+r.review.id+(editable&&!transportLocked?'-decision':'-receipt')+'.json');notice='Exported exact '+(editable&&!transportLocked?'decision bundle.':'recorded receipt.');render();return;}
+ if(button.dataset.action==='refresh-review'){
+  if(transportState.review&&['review-changed','review_changed'].includes(transportState.state)){transportState={state:'review'};transportLocked=false;notice='Review the updated values before continuing.';render();return;}
+  if(typeof window.joinReviewTransport?.refresh==='function'){sending=true;render();try{await window.joinReviewTransport.refresh();}catch(error){setTransportState({state:'error',message:error.message,recoverable:true,submitted:transportLocked});}finally{sending=false;render();}}return;
+ }
+ if(button.dataset.action==='continue'&&editable&&!transportLocked&&!sending){
+  const decision=bundle();if(result().unresolved||r.result.waitingActors.length||!rows(result()).length)return;
+  const prompt=continuationPrompt(decision);sending=true;render();
+  if(typeof window.joinReviewTransport?.continue==='function'){
+   try{const response=await window.joinReviewTransport.continue({decision,prompt});if(response)setTransportState(response);else{sending=false;transportState={state:'error',message:'The review did not acknowledge this decision. Inspect its status before retrying.',recoverable:true};render();}}
+   catch(error){if(!['expired','review-changed'].includes(transportState.state))setTransportState({state:'error',message:error.message,recoverable:true,submitted:false});}return;
+  }
+  try{
+   if(window.openai?.sendFollowUpMessage){await window.openai.sendFollowUpMessage({prompt,title:'Continue the reviewed changes'});setTransportState({state:'accepted',message:'Sent to your agent. Native changes have not been made by this view.',submitted:true});}
+   else{await navigator.clipboard.writeText(prompt);sending=false;notice='Agent task copied. Give it to the agent already working on your project.';render();}
+  }catch{sending=false;download(decision,'join-'+r.review.id+'-decision.json');notice='Exported the decision for your agent; direct continuation is unavailable here.';render();}
+ }
 });
+root.addEventListener('keydown',event=>{const current=event.target.closest?.('[data-choice]');if(!current||!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(event.key))return;const buttons=[...app.querySelectorAll('[data-choice]:not(:disabled)')],index=buttons.indexOf(current),step=['ArrowDown','ArrowRight'].includes(event.key)?1:-1;event.preventDefault();buttons[(index+step+buttons.length)%buttons.length]?.focus();});
+window.addEventListener('resize',()=>layoutReviewScene(app));
 window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){restore(event.detail.globals.widgetState);render();}});
-render();
+window.addEventListener('join:transport-ready',installTransport);
+render();installTransport();

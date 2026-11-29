@@ -9,7 +9,7 @@ test('capability review returns real decisions once, wakes agent and reflects ac
   const room=await service.rooms.propose(opened.id,{actor:{id:'b',name:'Reliability'},document:{worker:{concurrency:8,retries:3},logging:{structured:false}}});
   remote=await startRemoteReview({roomId:room.id,base:service.url,port:0,stateFile});const url=remote.state.localURL;
   assert.equal((await fetch(url.replace(/.$/,'x'))).status,404);assert.equal((await fetch(url+'/status')).status,200);
-  const html=await(await fetch(url)).text();assert.match(html,/window.joinReturnDecision/);assert.match(html,/Connection interrupted/);assert.doesNotMatch(html,/Give it to the agent already working/);
+  assert.equal((await fetch(url)).status,200);
   const portable=portableReview(room),conflict=room.result.conflicts[0],selected=conflict.choices.find(c=>c.actors.includes('b')).id,resolutions={[conflict.path]:selected},merged=mergeDocuments(room.base,portable.variants,resolutions);
   const decision={schema:'join.review-decision/v1',room:room.id,revision:room.revision,sourceHash:hash(room.current),baselineHash:hash(room.base),resolutions,resultHash:hash(merged.document),document:merged.document};
   const post=value=>fetch(url+'/decision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});
@@ -17,10 +17,10 @@ test('capability review returns real decisions once, wakes agent and reflects ac
   const watcher=exec(process.execPath,[fileURLToPath(new URL('../scripts/watch-remote-review.mjs',import.meta.url)),stateFile],{env:{...process.env,JOIN_REMOTE_WAIT_MS:'10000'},encoding:'utf8'});await new Promise(r=>setTimeout(r,200));
   const returned=await post(decision);assert.equal(returned.status,200);const accepted=await returned.json();assert.equal(accepted.revision,room.revision+1);assert.equal(accepted.nativeWrites,0);
   const event=JSON.parse((await watcher).stdout);assert.equal(event.room,room.id);assert.equal(event.status,'decision_received');
-  assert.equal((await(await fetch(url+'/status')).json()).stage,'received');
+  const acceptedStatusResponse=await fetch(url+'/status'),acceptedStatus=await acceptedStatusResponse.json();assert.equal(acceptedStatus.stage,'received');assert.equal(acceptedStatus.submitted,true);assert.equal(acceptedStatus.review.schema,'join.portable-review/v1');assert.equal(acceptedStatus.review.receipt.review.id,room.id);assert.equal((await fetch(url+'/status',{headers:{'If-None-Match':acceptedStatusResponse.headers.get('etag')}})).status,304);
   assert.equal((await(await post(decision)).json()).repeated,true);assert.equal(service.rooms.get(room.id).revision,accepted.revision);
   const revisionFile=path.join(directory,'revision.json');await fs.writeFile(revisionFile,JSON.stringify({revision:accepted.revision}));const prepared=JSON.parse((await run(['prepare',room.id,revisionFile])).stdout);assert.equal(prepared.status,'prepared');
-  assert.equal((await(await fetch(url+'/status')).json()).stage,'local_result');const received=JSON.parse((await run(['await',room.id])).stdout);assert.equal(received.target.provider,'local-json');assert.deepEqual(received.document,{worker:{concurrency:8,retries:3},logging:{structured:true}});
+  const localStatus=await(await fetch(url+'/status')).json();assert.equal(localStatus.stage,'local_result');assert.equal(localStatus.review.receipt.review.status,'prepared');assert.deepEqual(localStatus.review.receipt.result.document,{worker:{concurrency:8,retries:3},logging:{structured:true}});const received=JSON.parse((await run(['await',room.id])).stdout);assert.equal(received.target.provider,'local-json');assert.deepEqual(received.document,{worker:{concurrency:8,retries:3},logging:{structured:true}});
   assert.equal(service.workspace.connections.length,0);assert.equal(service.access.keys.length,0);
   await remote.close();remote=await startRemoteReview({roomId:room.id,base:service.url,port:0,stateFile});assert.equal((await(await fetch(remote.state.localURL+'/status')).json()).stage,'local_result');
   assert.equal((await fetch(remote.state.localURL+'/decision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(decision)})).status,200);

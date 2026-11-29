@@ -12,6 +12,7 @@ export function buildReceipt(room,{exportedAt=new Date().toISOString(),origin=''
   target:room.source?pick(room.source,['name','origin','apiBase','connection','project','projectName','environmentId','environmentName','feature','featureName','requiresApproval','sdkVerification','nativeURL']):null,
   result:{document:structuredClone(room.result.document),sha256:room.result.sha256,unresolved:room.result.unresolved,waitingActors:[...(room.waitingActors??[])],expectedSourceHash:room.prepared?.expectedSourceHash??null},
   baseline:structuredClone(room.base),
+  fieldMetadata:Object.fromEntries(Object.entries(room.fields??{}).map(([field,metadata])=>[field,pick(metadata,['label','description','unit','type'])])),
   changes:room.result.changes.map(c=>({...pick(c,['path','before','after','resolved']),label:room.fields[c.path]?.label??c.path??'Configuration',authors:c.actors.map(id=>({id,name:actors.get(id)??id})),reasons:room.proposals.filter(p=>c.actors.includes(p.actor.id)).map(p=>({actorId:p.actor.id,text:p.changes.find(change=>change.path===c.path)?.reason??p.summary??''}))})),
   decisions:room.result.conflicts.map(c=>({...pick(c,['path','base','selected']),choices:c.choices.map(choice=>({...pick(choice,['id','present','value']),authors:choice.actors.map(id=>({id,name:actors.get(id)??id}))}))})),
   contributors:room.proposals.map(p=>({actor:pick(p.actor,['id','name','kind']),summary:p.summary??'',changes:p.changes.map(c=>pick(c,['op','path','value','reason']))})),

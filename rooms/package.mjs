@@ -14,10 +14,10 @@ try{
     'LICENSE','rooms/README.md','rooms/agent.mjs',
     'rooms/server.mjs','rooms/start-demo.mjs','rooms/package.mjs',
     'rooms/lib/receipt.mjs','rooms/lib/practice.mjs','rooms/lib/merge.mjs','rooms/lib/store.mjs','rooms/lib/native.mjs','rooms/lib/document.mjs','rooms/lib/workspace.mjs','rooms/lib/access.mjs',
-    'rooms/lib/artifact.mjs','rooms/lib/remote-review.mjs','rooms/lib/bootstrap.mjs','rooms/lib/cloud.mjs','rooms/lib/supabase.mjs','rooms/lib/supabase-setup.mjs',
+    'rooms/lib/artifact.mjs','rooms/lib/visual-context.mjs','rooms/lib/project-captures.mjs','rooms/lib/remote-review.mjs','rooms/lib/bootstrap.mjs','rooms/lib/cloud.mjs','rooms/lib/supabase.mjs','rooms/lib/supabase-setup.mjs',
     'rooms/web/hero.html','rooms/web/hero.js','rooms/web/json.js','rooms/web/change-review.js','rooms/web/change-review.css','rooms/web/experience.js','rooms/web/experience.css','rooms/web/index.html','rooms/web/app.js','rooms/web/style.css','rooms/web/workspace.js',
-    'rooms/web/sha256.js','rooms/web/artifact.html','rooms/web/artifact.js','rooms/web/artifact.css','rooms/web/loom-render.js','rooms/web/loom.css',
-    'rooms/test/artifact.test.mjs','rooms/test/remote-review.test.mjs','rooms/test/bootstrap.test.mjs','rooms/test/supabase.test.mjs','rooms/test/supabase-setup.test.mjs','rooms/test/cloud.test.mjs','rooms/test/supabase-rls.mjs',
+    'rooms/web/sha256.js','rooms/web/artifact.html','rooms/web/artifact.js','rooms/web/artifact.css','rooms/web/review-scene.js','rooms/web/review-shell.css','rooms/web/loom-render.js','rooms/web/loom.css',
+    'rooms/test/presentation.test.mjs','rooms/test/artifact.test.mjs','rooms/test/project-captures.test.mjs','rooms/test/remote-review.test.mjs','rooms/test/bootstrap.test.mjs','rooms/test/supabase.test.mjs','rooms/test/supabase-setup.test.mjs','rooms/test/cloud.test.mjs','rooms/test/supabase-rls.mjs','rooms/test/web-assets.test.mjs','rooms/test/review-context.test.mjs',
     'rooms/test/json-precision.test.mjs','rooms/test/metadata.test.mjs','rooms/test/receipt.test.mjs','rooms/test/backend-recovery.test.mjs','rooms/test/backend-config-recovery.test.mjs','rooms/test/backend-target-concurrency.test.mjs','rooms/test/backend-lock-recovery.test.mjs','rooms/test/identity.test.mjs','rooms/test/practice.test.mjs','rooms/test/first-use.test.mjs','rooms/test/merge.test.mjs','rooms/test/native.test.mjs','rooms/test/setup.test.mjs','rooms/test/workflow.test.mjs','rooms/test/workspace.test.mjs',
     'rooms/deploy/Dockerfile','rooms/deploy/compose.yaml','rooms/deploy/env.example','rooms/deploy/dockerignore',
     'rooms/deploy/supabase.sql','rooms/deploy/SUPABASE.md','rooms/deploy/ANYWHERE.md','rooms/scripts/anywhere-preview.mjs','rooms/scripts/watch-remote-review.mjs',
@@ -35,7 +35,7 @@ try{
   await fs.copyFile(path.join(here,'README.md'),path.join(staging,'README.md'));
   await fs.chmod(path.join(staging,'rooms/agent.mjs'),0o755);
   const metadata={
-    name:'join-flagsmith',version:'1.3.3',private:true,type:'module',
+    name:'join-flagsmith',version:'1.4.0',private:true,type:'module',
     description:'Local shared JSON change rooms for Flagsmith humans and agents.',
     license:'MIT',engines:{node:'>=20'},
     bin:{'join-room':'rooms/agent.mjs'},

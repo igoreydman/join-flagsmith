@@ -2,6 +2,12 @@
 
 Read only when the actual task benefits from shared JSON intention review. Core setup stays in native Flagsmith and the user's project.
 
+## Ownership at each handoff
+
+Keep the target application, its Flagsmith environment, and its optional Join workspace distinct. Use that application's own authorized resources. Join's maintainers also use Flagsmith during development; those internal flags, credentials, records and launch commands are not part of customer setup. Do not copy a development example or room into a user's project and call it integration.
+
+State the current step plainly: application SDK installed; Join workspace initialized; user's Flagsmith connection established; review saved; result received by the agent; native approval pending; native value applied; or actual application behavior verified. Each is separate evidence. `init` only creates local Join state. The download does not require access to the maintainers' development environment. A normal install sends no internal development measurements.
+
 ## Capability and delivery checks
 
 Use installed `join-room --help` (or `node <package>/rooms/agent.mjs --help`) and `doctor`. A command in this reference is not proof the installed version supplies it. Doctor checks workspace reachability and role/identity; it does not prove project SDK integration, native application or artifact delivery.

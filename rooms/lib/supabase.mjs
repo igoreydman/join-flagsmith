@@ -22,7 +22,15 @@ export function validateBundle(kind,bundle){
   if(!Object.hasOwn(schemas,kind)||!object(bundle)||bundle.schema!==schemas[kind])throw Error('Unsupported portable bundle schema.');
   if(kind==='review'){
     const keys=['schema','receipt','variants','current','resolutions'];exact(bundle,keys,'portable review');required(bundle,keys,'portable review');
-    const r=bundle.receipt;exact(r,['schema','exportedAt','review','target','result','baseline','changes','decisions','contributors','verification','boundaries'],'receipt');
+    const r=bundle.receipt;exact(r,['schema','exportedAt','review','target','result','baseline','fieldMetadata','changes','decisions','contributors','verification','boundaries'],'receipt');
+    if(r.fieldMetadata!==undefined){
+      if(!object(r.fieldMetadata)||Object.keys(r.fieldMetadata).length>5000)throw Error('Invalid field metadata map.');
+      for(const [field,metadata] of Object.entries(r.fieldMetadata)){
+        if(field!==''&&(!field.startsWith('/')||/~(?![01])/.test(field)))throw Error('Invalid field metadata path.');
+        exact(metadata,['label','description','unit','type'],'field metadata');
+        if(Object.values(metadata).some(value=>typeof value!=='string'))throw Error('Field metadata must be text.');
+      }
+    }
     if(r.schema!=='join.review-receipt/v1')throw Error('Unsupported receipt schema.');
     exact(r.review,['id','title','revision','status','delivery','archived','createdAt','practice','sample','url'],'review identity');
     if(!UUID.test(r.review.id)||!Number.isSafeInteger(r.review.revision)||r.review.revision<0)throw Error('Invalid review identity.');

@@ -2,6 +2,8 @@
 
 Connect an existing Flagsmith instance, select a project's JSON remote configuration, and combine intended edits from people and agents. Independent fields merge. Incompatible values receive an explicit choice. Apply the reviewed document through Flagsmith, or return it to an existing agent/native approval workflow.
 
+Flagsmith stores and serves the configuration and owns publishing permissions and approvals. Join reviews proposed JSON changes; your existing agent or the authorized connector carries the result back to Flagsmith. Your application still uses its own Flagsmith SDK. Installing Join does not install that SDK, create a Flagsmith account, or connect an environment automatically.
+
 ## Start
 
 Requires Node 20+ and an existing Flagsmith instance. The room server and CLI have no npm dependencies. Docker is optional for the tool and only required for the separate disposable sample.
@@ -18,7 +20,7 @@ Initialization creates private, gitignored project state and is safe to repeat. 
 Or install the local archive into your project:
 
 ```sh
-npm install /absolute/path/join-flagsmith-1.3.3.tgz
+npm install /absolute/path/join-flagsmith-1.4.0.tgz
 npx --no-install join-room init
 npx --no-install join-room serve
 ```
@@ -35,9 +37,21 @@ New browser sessions begin with a first-use explanation and interactive example.
 
 The workspace has search and open/verified filters. Saved connections occupy a compact strip; connection administration is secondary to opening reviews. The editor keeps its primary action visible and retains incomplete page-local drafts on close/reopen and revision errors. Reloading the document ends those unsent page-local drafts. Contributor identity settings are advanced detail. Existing saved agents can be selected by name for the optional completion barrier; an agent-first review opens without forcing a human proposal.
 
-Copy a room-specific task through **Connect an agent**. The HTTP API is usable without installing the CLI. Copying grants no access; use an existing authorization or have the owner issue an explicitly scoped workspace key. Sealed/archived reviews offer an inspection task instead of new contribution instructions. The default field review aligns baseline/result and authors, searches by path or contributor, and shows a selected decision or independent-field explanation alongside it. The contribution graph remains optional; full JSON remains available. Long competing values stay fully inspectable. Confirmation is tied to its displayed revision/hash and requires a refresh if that review changes while the dialog is open.
+Copy a room-specific task through **Connect an agent**. The HTTP API is usable without installing the CLI. Copying grants no access; use an existing authorization or have the owner issue an explicitly scoped workspace key. Sealed/archived reviews offer an inspection task instead of new contribution instructions. The review focuses on one disagreement at a time. The proposal sources lead to the selected result; independent edits remain in a compact retained-changes list. Field descriptions and units supplied by the project travel with portable reviews. The inspection drawer keeps the exact JSON and attribution available. Long competing values stay fully inspectable. Confirmation is tied to its displayed revision/hash and requires a refresh if that review changes while the dialog is open.
 
 ## Agents
+
+Recorded project captures can accompany an actual review. An authorized editor or agent attaches a validated `join.visual-context/v1` manifest with:
+
+```sh
+join-room visuals ROOM captures.json
+```
+
+The regular workspace and interactive exports then use the same captured inputs and exact-hash result images. Captures persist privately alongside the review; attaching them changes no intention, review revision or native configuration. Changed contributor intentions invalidate the old source imagery. A result image is shown as selected only when its configuration hash matches the actual combined result. Captures are provided evidence, not a generated or live application preview.
+
+The manifest names the room and baseline hash, project title, baseline image, optional contributor images (`actorId`) and result images. Each entry needs `documentHash`, `caption` and either a relative PNG/JPEG/WebP file or embedded `src`. Keep each image below200KB and the combined embedded data below700KB. Optional `at` and normalized `focus:{x,y,width,height}` preserve capture time and the relevant image region. Source image hashes must match the contributor's actual submitted document. Server uploads accept embedded images only; they never read a caller-supplied server path.
+
+Manual users can import an embedded capture bundle under **Workspace controls → Import project views**. `GET /api/rooms/ROOM/visuals` returns the attached bundle for authorized readers; `POST` requires editor access and the current `revision`. This adds no permission to publish. Ordinary reviews work without captures.
 
 An owner can issue a revocable key through **Agent access**. Permissions are workspace-wide: viewer, editor, publisher or administrator. Non-admin keys have an assigned contributor ID; the server binds submissions to that identity. Native credentials remain on the server. A trusted local workspace does not require a key unless a workspace password is configured.
 

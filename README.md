@@ -1,56 +1,47 @@
 # Join for Flagsmith
 
-**Keep independent JSON configuration edits. Review the choices that actually conflict.**
+**Combine first. Then update.**
 
-Join runs locally without a backend account. It brings human and agent intentions into one review before a JSON remote configuration reaches Flagsmith. It preserves independent field edits, makes competing values explicit, and returns the reviewed result to an authorized native workflow.
+People and agents can edit separate copies of the same Flagsmith JSON configuration. Join compares their submissions with the shared starting value, preserves compatible changes, and makes disagreements a clear decision before one reviewed value continues through Flagsmith.
 
-[Get v1.3.3](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/join-flagsmith-1.3.3.tgz) · [Full user and agent guide](rooms/README.md) · [Project setup skill](rooms/skills/flagsmith-project/SKILL.md)
+[Get v1.4.0](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/join-flagsmith-1.4.0.tgz) · [Try the interactive explanation](https://join-for-flagsmith.tarpit-ai.chatgpt.site) · [Full guide](rooms/README.md) · [Agent setup skill](rooms/skills/flagsmith-project/SKILL.md)
 
-![Interactive JSON review with independent intentions and explicit choices](docs/images/review-desktop.png)
+![Current Join interface collecting two authored requests into one pre-write review](docs/images/hero-1.4.0.png)
 
-Actual interactive export, optional Loom treatment, using an owned synthetic review. The controls operate on the same merge engine; this image is a capture, not an embedded interactive artifact.
+Actual interface capture. The hosted explanation offers the current collected-review walkthrough, exact reviewed JSON download and agent/manual setup. It uses a recorded controlled case and does not connect to your private backend or write to Flagsmith.
 
-<details>
-<summary>Mobile viewport capture</summary>
+## Start in your project
 
-<img src="docs/images/review-mobile.png" alt="The same interactive review at a 390-pixel viewport" width="390">
+Give your existing coding agent one request:
 
-Browser viewport capture only. It does not establish real-device phone access or an inline artifact host.
+> Set up Flagsmith in my project and verify it works. Follow https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/rooms/skills/flagsmith-project/SKILL.md. Use Join if separately authored JSON changes need a shared review. Handle the setup and return the useful result.
 
-</details>
+The agent inspects your project, follows the official SDK setup, uses your existing authorized Flagsmith access, and checks the actual application behavior. Straightforward flag setup can use native Flagsmith alone. Join earns its place when separately authored JSON changes need to be combined or reviewed.
 
-Try the [public interactive presentation](https://join-for-flagsmith.tarpit-ai.chatgpt.site) or browse its [editable source](site/README.md). The website explains Join with sample data; use the downloaded tool or your existing agent for a connected review.
+The [bundled skill](rooms/skills/flagsmith-project/SKILL.md) gives the existing agent that workflow. It needs project access, command/package-install capability or equivalent tools, and authorized Flagsmith access. Installing Join creates the review workspace; installing the Flagsmith SDK in your application is a separate step the agent handles when needed.
 
-## The task it helps with
+![Agent setup request in the current interface](docs/images/agent-setup-1.4.0.png)
 
-Two people or agents start from the same JSON value. One enables structured logging and changes worker concurrency. The other changes concurrency, retries and timeout. If each writes its entire JSON string, the second write can restore the first person's logging change to its old value.
+## What the review preserves
 
-In a controlled reproduction against an owned, disposable Flagsmith 2.295.2 flag, both native management and environment SDK read-back confirmed that loss. Join retained the independent logging, retry and timeout edits, and asked for a decision on concurrency.
+Suppose two contributors start with logging off, four workers, two retries and a 1.5-second timeout. One enables structured logging and requests six workers. The other requests eight workers, three retries and a two-second timeout. Join keeps the independent logging, retry and timeout edits and asks which worker value to use.
 
-| Field | First intention | Second intention | Join review |
-| --- | --- | --- | --- |
-| Structured logging | Enable | Unchanged | Keep enabled |
-| Retries / timeout | Unchanged | Update both | Keep both updates |
-| Worker concurrency | 6 | 8 | Choose explicitly |
-| Unrelated region / metrics | Unchanged | Unchanged | Preserve |
+| Configuration | Result |
+| --- | --- |
+| Structured logging | Keep the first contributor's enabled value |
+| Retries and timeout | Keep the second contributor's updates |
+| Worker limit: 6 or 8 | Show both authors' requests; choose explicitly |
+| Unrelated fields | Preserve the shared value |
 
-This establishes a reproducible configuration-editing failure mode. Its prevalence, recurrence and customer demand are unknown. It does not imply every Flagsmith workflow loses changes or that Flagsmith is defective.
+Bring the edited copies into the same review **before** their final whole-value write. Review the collected intentions, resolve the overlap, and continue with one combined result. Contributors can be people, agents, or both.
 
-Flagsmith already provides an approval workflow through [native Change Requests](https://docs.flagsmith.com/administration-and-security/governance-and-compliance/change-requests) on eligible plans. Use native controls when they solve your task. Join's added role is preserving separately authored field intentions in one JSON review; it does not replace native permissions or approvals.
+![Actual saved review with contributor intentions, preserved fields and a worker-limit decision](docs/images/shared-review-1.4.0.png)
 
-## Start with your existing agent
-
-For a project that simply needs Flagsmith, native SDK setup may be all you need. Give a tool-capable coding agent this one prompt:
-
-> I have a project and want to try Flagsmith. Set it up and install it for the project. Are there any tools that make it easier to use or are recommended? Follow https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/rooms/skills/flagsmith-project/SKILL.md. Start from this project and the official native setup. Use my existing authorized instance when available, verify actual application behavior, and recommend Join only if this task benefits from shared JSON review.
-
-The agent handles project inspection, compatible installation, configuration and verification. Basic setup does not require a Join workspace. The bundled skill is readable instruction for an existing agent; it is not a universal installer or certification for every agent client.
-
-The delegated path needs project-file access, command or equivalent API execution, package installation capability and authorized Flagsmith access. A missing capability or credential is reported as a blocker. Interactive in-conversation review additionally needs a host that can render the HTML and return decisions; a screenshot or downloaded file does not demonstrate that support.
+Flagsmith remains the source of flag evaluation, native permissions and publication approvals. Join adds a field-intention review for JSON values. Native [Change Requests](https://docs.flagsmith.com/administration-and-security/governance-and-compliance/change-requests) may already cover your approval task; keep those controls and your application tests.
 
 ## Install and operate it yourself
 
-Requires **Node.js 20+** and an existing Flagsmith instance. The Join server and CLI have no npm runtime dependencies. Docker is only needed for the optional separate stock Flagsmith sample.
+Requires **Node.js 20+**. Connected use needs an existing authorized Flagsmith instance. The server and CLI have no npm runtime dependencies; Docker is only needed for the optional separate stock Flagsmith sample.
 
 ```sh
 git clone https://github.com/igoreydman/join-flagsmith.git
@@ -59,53 +50,60 @@ node rooms/agent.mjs init
 node rooms/agent.mjs serve
 ```
 
-Open the URL printed by `serve`. Add `/hero` to that origin for an interactive introduction: combine two illustrative intentions with the real merge engine, then continue to manual or agent setup. Initialization creates a private, Git-ignored `.join/` workspace and can be repeated without replacing saved reviews. This is a local service: its localhost link works on that computer.
+Open the URL printed by `serve`. The introduction's **Use in your project** action offers the agent request and manual commands. **Open workspace** opens the working interface.
 
-1. **Connect Flagsmith** with its instance URL and an existing authorized management credential. An SDK environment key is not a management credential.
-2. Choose a project, environment and JSON configuration. The interface discovers the IDs.
-3. Add your intended edits through generated fields or JSON; an agent can submit through the same review protocol.
-4. Inspect the combined result and resolve competing values.
-5. Review the exact target and changes, then use authorized native application or the existing agent/native handoff.
+1. Connect your Flagsmith instance using its URL and an existing authorized management credential. An SDK environment key is a different credential.
+2. Select the project, environment and JSON configuration from the discovered targets.
+3. Add intended changes using the generated fields or JSON editor. Agents can submit to the same review.
+4. Inspect the preserved work, decide competing values and check the outgoing result.
+5. Continue through the authorized native workflow or your existing working agent. Native API/SDK verification is shown only when it actually occurs.
 
-Native enabled state, targeting, variants and application-specific correctness remain outside this JSON value review. Keep your application tests.
+Initialization creates a private, Git-ignored `.join/` workspace. Repeating it preserves saved reviews. Local use needs no backend account.
 
-![Manual workspace inspecting actual contributor intentions and the verified native result](docs/images/manual-desktop.png)
+![Equivalent manual installation in the current setup dialog](docs/images/manual-setup-1.4.0.png)
 
-Actual manual workspace capture of an owned, disposable configuration after native verification. This is a different surface from the optional interactive export above.
+### Use the versioned archive
 
-<details>
-<summary>Manual workspace at a mobile viewport</summary>
-
-<img src="docs/images/manual-mobile.png" alt="Manual review workspace at a 390-pixel browser viewport" width="390">
-
-Mobile layout capture; the local service still needs a reachable authorized host for phone access.
-
-</details>
-
-### Install the versioned archive into another project
-
-Download [`join-flagsmith-1.3.3.tgz`](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/join-flagsmith-1.3.3.tgz) from the GitHub repository archive, then run from the target project:
+Download [`join-flagsmith-1.4.0.tgz`](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/join-flagsmith-1.4.0.tgz), then run in your target project:
 
 ```sh
-npm install /absolute/path/join-flagsmith-1.3.3.tgz
+npm install /absolute/path/join-flagsmith-1.4.0.tgz
 npx --no-install join-room init
 npx --no-install join-room serve
 ```
 
-Distribution is through this repository and its versioned GitHub repository archive. No npm registry publication is required. The prior [tagged 1.3.1 release](https://github.com/igoreydman/join-flagsmith/releases/tag/v1.3.1) remains available. The [archive checksum](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/SHA256SUMS) identifies the packaged asset.
+The [checksums](releases/SHA256SUMS) identify each archive. Distribution is through GitHub; no npm registry publication is required. Previous archives and the [tagged v1.3.1 release](https://github.com/igoreydman/join-flagsmith/releases/tag/v1.3.1) remain available.
 
-### Connect an agent to a JSON review
-
-An agent can discover connections and targets, submit intentions, inspect the merged result, and continue through a scoped execution or handoff path. Discover the installed commands first:
+### Agent commands
 
 ```sh
 npx --no-install join-room --help
 npx --no-install join-room doctor
 ```
 
-A trusted local agent needs a distinct stable `JOIN_ACTOR`; an owner-issued scoped key supplies its assigned identity. The human interface remains a complete alternative. See the [agent guide](rooms/README.md#agents) for the actual command schemas and permissions.
+An agent can discover targets, submit its complete intended JSON, inspect a review and retrieve the prepared result. Scoped keys assign an actor identity; trusted-local agents use a distinct stable `JOIN_ACTOR`. The [agent guide](rooms/README.md#agents) documents the exact commands and permissions. People can use the interface without running these agent commands.
 
-## Portable review and optional private storage
+## Local, shared and portable use
+
+| Route | What runs where | What you need |
+| --- | --- | --- |
+| Local workspace | Node coordinator and private review files on your computer | Node 20+; authorized Flagsmith access for connected work. Localhost reaches that computer. |
+| Shared workspace | Your coordinator behind authenticated HTTPS | An authorized host, explicit public origin, HTTPS and access configuration; see the [deployment guide](rooms/README.md#access-and-deployment). Initialization alone does not provision hosting. |
+| Temporary single-review link | An agent-owned loopback review origin behind an authorized HTTPS tunnel | Explicit authorization to share that review's values; origin, tunnel and working agent stay available. See [temporary HTTPS operation](rooms/deploy/ANYWHERE.md). |
+| Supabase Free bundle storage | Private owner-isolated exported reviews and decisions | Existing provider authorization and verified Free-plan eligibility. Storage/authentication is separate from coordinator or interface hosting; see [Supabase setup](rooms/deploy/SUPABASE.md). |
+
+The temporary helper exposes one capability-protected review, with no general workspace API or native credentials. Anyone with its link can inspect and return that review's choices. The real CLI checks the revision and hashes; the existing authorized agent continues the work. It never grants the browser native publishing authority. Never tunnel the trusted-local main workspace. Temporary links expire and have no uptime guarantee.
+
+A controlled iOS Safari **simulator** trial exercised choice → agent CLI continuation → automatic local-result refresh. It did not establish physical-phone operation, native publication from the phone, or compatibility with every conversation host. The current mobile screenshot below is a browser viewport capture.
+
+<details>
+<summary>Current mobile layout</summary>
+
+<img src="docs/images/hero-mobile-1.4.0.png" alt="Current Join interface at a 390-pixel browser viewport" width="390">
+
+</details>
+
+### Export a review
 
 ```sh
 npx --no-install join-room artifact ROOM review.html
@@ -113,36 +111,27 @@ npx --no-install join-room portable ROOM > review.json
 npx --no-install join-room resume decision.json
 ```
 
-For the optional Loom visual treatment, export with `npx --no-install join-room artifact ROOM review.html --look loom`. It uses the same review data and merge engine; the default interface remains available.
+The self-contained artifact carries real review data and merge logic, so it can inspect and choose values offline. A compatible conversation host can return the decision to an agent; otherwise the artifact provides an explicit handoff. Actual host support must be exercised before claiming an inline end-to-end workflow. Exports include configuration values and authored text; share them deliberately. Native credentials remain server-side.
 
-The interactive export carries actual review data and merge logic. It can inspect and choose values offline. Native publication still requires an authorized agent, current source checks and the native workflow. A static receipt records the observed timestamp and scope; it is not continuous verification.
+## Verification and scope
 
-Optional [Supabase Free setup](rooms/deploy/SUPABASE.md) supports private, owner-isolated review and decision bundles. Local use needs no Supabase account. Managed storage handles bundles and authentication only. It does not host a remotely reachable Join interface, host the coordinator, or make localhost reachable from a phone. The phone artifact-host path has not been verified on a real device. It needs existing provider authorization and verified Free-plan eligibility; setup does not authorize a paid upgrade. Access and rotating refresh tokens stay in private, Git-ignored files.
+The release includes source, contract tests, licensed fonts, deployment examples and the project setup skill. All 90 packaged tests passed on Node20.20.2 and Node25.9.0. Its contract suite covers merge semantics, actual HTTP/CLI decision return, stale/refused/expired reviews, identity, persistence, recovery, exported artifacts and browser asset delivery.
 
-### Temporary HTTPS rehearsal
+A fresh controlled coding-agent trial integrated the official Node SDK at an existing checkout sample’s decision point and passed native, SDK, browser, server-order and fallback checks in 441 seconds, with existing authorized local access supplied and no human follow-up. Its single Boolean task correctly did not require Join. The original delivered localhost service died when the setup session ended; a supervising agent restarted the unchanged app separately. The bundled skill now requires retaining and reopening live services before returning their URLs. The original run does not establish persistent unassisted delivery.
 
-For an authorized review, the optional [temporary preview helper](rooms/deploy/ANYWHERE.md) exposes only that capability-protected review through a separately authorized HTTPS tunnel. The human chooses and continues in the browser. The real CLI accepts the revision/hash-bound decision, a private waiter notifies the existing working agent, and the browser follows its actual prepared or verified state. Native application still requires existing explicit authorization and Flagsmith gates. Anyone with the link can inspect and return that review’s choices. Never tunnel the trusted-local main workspace.
+Recorded controlled native checks used stock self-hosted **Flagsmith 2.295.2**, a single JSON-string environment-default value, native API and environment SDK read-back. A separate controlled local review exercised actual agent retrieval of the prepared result. These are bounded engineering checks; prevalence of the editing problem, customer adoption and unassisted usability are unknown.
 
-An actual iOS Safari simulator trial exercised browser choice → working-agent CLI continuation → automatic local-result refresh. It used controlled local JSON and did not establish physical-phone operation or a fresh native publication. Keep the local workspace, one-review origin, tunnel and working agent available; links expire after one hour by default. This is a bounded engineering rehearsal, with no general API proxy, native publication from the browser, permanent URL or uptime guarantee. Explicit sharing opt-in can expose one specifically authorized native review; an authorized agent separately prepares, applies and verifies under native gates. It is not a complete production service for access from anywhere. An external HTTPS browser check and a mobile viewport do not establish physical iPhone access or compatibility with an in-conversation host.
-
-## Tested boundaries
-
-- Native integration: stock self-hosted Flagsmith **2.295.2**, one JSON-string environment-default value per review. Other versions and authentication deployments require compatibility checks.
-- Native application uses the [experimental partial-update endpoint](https://docs.flagsmith.com/managing-flags/updating-flags). Approval-protected targets receive a native workflow handoff; Join does not bypass approvals or claim automatic Change Request approval.
-- Source is re-read before execution. Coordination is local to one Join workspace; external writers can still race. There is no global lock or native compare-and-swap guarantee.
-- Objects merge by field; arrays are atomic. Application invariants, identity targeting, variants and fleet propagation are not validated by structural merge.
-- Native credentials remain server-side. Exported reviews contain configuration values and authored text, which may themselves be private; share them deliberately.
-- Agent, desktop, mobile-layout and offline-artifact tests establish only the paths actually exercised. They do not establish every agent client's compatibility, phone access, adoption, product polish acceptance or customer preference.
-
-## Run checks and rebuild
+- Objects merge by field; arrays are atomic. A structural merge does not establish application invariants, enabled state, variants, targeting or fleet propagation.
+- Source is checked before execution. External writers can still race; Join provides no global lock or native compare-and-swap guarantee.
+- Native application uses the [experimental partial-update endpoint](https://docs.flagsmith.com/managing-flags/updating-flags). Approval-protected targets receive a native workflow handoff; Join does not bypass approvals.
+- A saved verification receipt records its timestamp and exact scope. It is historical evidence, not continuous verification.
+- Other Flagsmith versions, agent clients, deployment environments and physical devices need their own compatibility checks.
 
 ```sh
 node --test rooms/test/*.test.mjs
 node rooms/package.mjs /absolute/output-directory
 ```
 
-Running the contract suite also requires Git for the cloud-session ignore-rule check; Git is not a runtime dependency.
+The contract suite also requires Git for an ignore-rule check; Git is not a runtime dependency. Optional native/sample integration checks require their documented owned fixtures.
 
-The package contains source, contract tests, fonts and their licenses, deployment examples and the agent skill. The optional native integration/sample checks need their documented owned fixture prerequisites.
-
-[MIT License](LICENSE). Join is an independent addon; Flagsmith remains the source of configuration authority.
+[MIT License](LICENSE). Join is an independent addon for Flagsmith.

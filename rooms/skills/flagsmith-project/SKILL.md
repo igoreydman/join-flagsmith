@@ -7,6 +7,14 @@ description: Set up or extend Flagsmith in an existing project, verify real appl
 
 Complete the user's project task with their existing agent. The user does not need to learn Join, room IDs, contributor identities or a second dashboard. Preserve self-service use when that is their preference. This skill is an agent instruction, not an installer or a claim that every agent client supports it.
 
+## Keep the three systems separate
+
+The user's application is the project being changed. Flagsmith stores and evaluates its configuration, serves flags through its SDK, and owns permissions and publication approvals. Join is an optional review tool for independently authored JSON configuration intentions; the existing agent integrates the reviewed result into that same project's authorized Flagsmith environment. Join does not replace Flagsmith, its SDK, or the user's agent.
+
+Installing Join is separate from installing a Flagsmith SDK in the application. `join-room init` creates a private local review workspace; it does not install an application SDK, provision Flagsmith, or connect an account. A prepared Join result is not publication; verify native/SDK and actual application behavior separately.
+
+Join's own development environment is another consumer project. Its internal flags, credentials, measurements, scripted examples and development launcher are not prerequisites for customers. Never copy the maintainers' instance, environment, feature names or development configuration into a user's project. Inspect that project's own authorized connection and actual task. A sample, tutorial, development workspace or recorded replay is not a connected customer environment. Keep that distinction explicit in setup outputs and handoffs, without making the user learn our internal workflow.
+
 ## Start from the actual project
 
 Inspect repository instructions, framework, runtime, package manager, lockfile and existing flag integration. Reuse working SDK initialization and authorized configuration. Identify a small useful application behavior to flag from the current task; do not invent an experiment or a multi-agent scenario merely to demonstrate a tool.
@@ -34,6 +42,8 @@ For a justified review, read [the Join handoff reference](references/join-handof
 ## Deliver usable output
 
 Return what changed in the project, the useful behavior that now works, what was exercised, and the next action or exact blocker. Keep setup details subordinate to that result. Do not make the human transcribe IDs the agent can discover.
+
+Before returning a live app or review URL, verify its process survives any setup or sub-agent session ending. Use the owning agent’s persistent execution session or the project’s existing preview service, retain ownership, then reopen the URL. If persistence is unavailable, report live delivery blocked.
 
 When an interactive artifact is useful, check that the actual conversation/client supports interactive HTML and decision return. Use actual review data and bundled merge logic when the installed exporter supports them. Open the output in the actual target surface and exercise a real choice; a screenshot or downloaded file alone is not proof of an inline interactive experience. Mark untested client/device support as unverified. A localhost address reaches only the machine hosting it and is not a phone delivery route.
 
