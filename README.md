@@ -4,7 +4,7 @@
 
 Join runs locally without a backend account. It brings human and agent intentions into one review before a JSON remote configuration reaches Flagsmith. It preserves independent field edits, makes competing values explicit, and returns the reviewed result to an authorized native workflow.
 
-[Get v1.3.2](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/join-flagsmith-1.3.2.tgz) · [Full user and agent guide](rooms/README.md) · [Project setup skill](rooms/skills/flagsmith-project/SKILL.md)
+[Get v1.3.3](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/join-flagsmith-1.3.3.tgz) · [Full user and agent guide](rooms/README.md) · [Project setup skill](rooms/skills/flagsmith-project/SKILL.md)
 
 ![Interactive JSON review with independent intentions and explicit choices](docs/images/review-desktop.png)
 
@@ -84,10 +84,10 @@ Mobile layout capture; the local service still needs a reachable authorized host
 
 ### Install the versioned archive into another project
 
-Download [`join-flagsmith-1.3.2.tgz`](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/join-flagsmith-1.3.2.tgz) from the GitHub repository archive, then run from the target project:
+Download [`join-flagsmith-1.3.3.tgz`](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/join-flagsmith-1.3.3.tgz) from the GitHub repository archive, then run from the target project:
 
 ```sh
-npm install /absolute/path/join-flagsmith-1.3.2.tgz
+npm install /absolute/path/join-flagsmith-1.3.3.tgz
 npx --no-install join-room init
 npx --no-install join-room serve
 ```
@@ -121,9 +121,9 @@ Optional [Supabase Free setup](rooms/deploy/SUPABASE.md) supports private, owner
 
 ### Temporary HTTPS rehearsal
 
-For an owned synthetic review, the optional [temporary preview helper](rooms/deploy/ANYWHERE.md) can expose one capability-protected review through a separately authorized temporary HTTPS tunnel and return choices through the actual agent CLI. Keep both processes running. Anyone with that capability link can inspect and return the synthetic review’s choices. Never tunnel the trusted-local main workspace.
+For an authorized review, the optional [temporary preview helper](rooms/deploy/ANYWHERE.md) exposes only that capability-protected review through a separately authorized HTTPS tunnel. The human chooses and continues in the browser. The real CLI accepts the revision/hash-bound decision, a private waiter notifies the existing working agent, and the browser follows its actual prepared or verified state. Native application still requires existing explicit authorization and Flagsmith gates. Anyone with the link can inspect and return that review’s choices. Never tunnel the trusted-local main workspace.
 
-This is a bounded engineering rehearsal, with no general API proxy, native publication from the browser, permanent URL or uptime guarantee. Explicit sharing opt-in can expose one specifically authorized native review; an authorized agent separately prepares, applies and verifies under native gates. It is not a complete production service for access from anywhere. An external HTTPS browser check and a mobile viewport do not establish physical iPhone access or compatibility with an in-conversation host.
+An actual iOS Safari simulator trial exercised browser choice → working-agent CLI continuation → automatic local-result refresh. It used controlled local JSON and did not establish physical-phone operation or a fresh native publication. Keep the local workspace, one-review origin, tunnel and working agent available; links expire after one hour by default. This is a bounded engineering rehearsal, with no general API proxy, native publication from the browser, permanent URL or uptime guarantee. Explicit sharing opt-in can expose one specifically authorized native review; an authorized agent separately prepares, applies and verifies under native gates. It is not a complete production service for access from anywhere. An external HTTPS browser check and a mobile viewport do not establish physical iPhone access or compatibility with an in-conversation host.
 
 ## Tested boundaries
 

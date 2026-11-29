@@ -18,7 +18,7 @@ Initialization creates private, gitignored project state and is safe to repeat. 
 Or install the local archive into your project:
 
 ```sh
-npm install /absolute/path/join-flagsmith-1.3.2.tgz
+npm install /absolute/path/join-flagsmith-1.3.3.tgz
 npx --no-install join-room init
 npx --no-install join-room serve
 ```
@@ -251,3 +251,10 @@ join-room cloud setup --org ORG_ID --free-plan-confirmed
 ```
 
 This uses the official authenticated Supabase CLI, an organization whose Free plan the operator has actually verified, and a private idempotent setup journal. It generates database and dedicated application-owner credentials privately, links the owned project, applies the RLS migration, verifies real Auth/private read-write/anonymous denial and saves the agent session. Repeating setup reuses the saved project and owner; an uncertain creation is not blindly retried. It does not authorize billing upgrades, touch unrelated projects, grant public access or upload native project values as a setup probe. Manual configuration/sign-in remains available. Supabase account/CLI authorization must already exist; the tool cannot grant itself provider access.
+
+
+## Agent-led temporary phone review
+
+For a shared JSON task that benefits from an explicit human choice, the working agent can expose **one authorized review** through the [temporary HTTPS helper](deploy/ANYWHERE.md). The human opens its link, chooses and continues; they do not run CLI commands. A private waiter notifies the existing agent after the real CLI accepts the revision/hash-bound decision. That agent prepares/retrieves the result and applies native configuration only under its existing explicit authorization and Flagsmith gates. The browser polls only after submission and refreshes to the actual recorded result. A local JSON result is labeled local and never implies native verification.
+
+Keep the local workspace, single-review origin, HTTPS tunnel and working agent available. Links expire after one hour by default, are capability scoped, and grant inspection/choice access to anyone holding them. The main trusted-local workspace must never be tunneled. The helper is temporary engineering hosting without a permanent URL or uptime guarantee. Browser and actual iOS Safari simulator checks have exercised choice → agent continuation → refreshed local result; **physical-phone operation remains untested**. The simulator trial used controlled local JSON, not a user's application or a fresh native publication. Supabase bundle storage does not remove these availability requirements.

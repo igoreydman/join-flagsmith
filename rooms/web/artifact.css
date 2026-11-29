@@ -12,3 +12,38 @@
 #join-portable-review button,#join-portable-review a{transition-duration:130ms}
 #join-portable-review .jp-choice,#join-portable-review .jp-values,#join-portable-review .jp-json,#join-portable-review .jp-return{border-radius:2px}
 @media(prefers-reduced-motion:reduce){#join-portable-review *,#join-portable-review *::before,#join-portable-review *::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* Review the decision and continue before inspecting the remaining fields. */
+#join-portable-review .jp-work{grid-template-rows:auto auto;align-items:start}
+#join-portable-review .jp-work>.jp-detail{grid-column:2;grid-row:1}
+#join-portable-review .jp-work>.jp-summary{grid-column:2;grid-row:2;margin:0;padding:20px 24px;border-top:1px solid var(--jp-line);flex-direction:column;align-items:stretch}
+#join-portable-review .jp-work>.jp-list{grid-column:1;grid-row:1 / span 2;border-top:0;padding:0;font-size:inherit;color:inherit}
+#join-portable-review .jp-fields-toggle{padding:16px 18px;font-size:13px;font-weight:600;color:var(--jp-ink);border-bottom:1px solid var(--jp-line)}
+#join-portable-review .jp-work>.jp-summary .jp-actions{flex-wrap:nowrap}
+#join-portable-review .jp-work>.jp-summary .jp-primary{flex:1}
+#join-portable-review .jp-work>.jp-summary .jp-secondary{font-size:11px;padding:12px}
+@media(max-width:620px){
+ #join-portable-review .jp-header{padding:14px 18px}
+ #join-portable-review .jp-brand{font-size:27px}
+ #join-portable-review .jp-body{padding:18px}
+ #join-portable-review .jp-body>.jp-eyebrow{display:none}
+ #join-portable-review h1{font-size:25px;line-height:1.12;margin:0 0 6px;letter-spacing:-.04em}
+ #join-portable-review .jp-subtitle{font-size:11px;margin-bottom:16px}
+ #join-portable-review .jp-contributors{display:none}
+ #join-portable-review .jp-work{gap:0;align-items:stretch}
+ #join-portable-review .jp-work>.jp-detail{order:0;padding:17px}
+ #join-portable-review .jp-work>.jp-summary{order:1;padding:15px 17px;gap:12px;background:var(--jp-card)}
+ #join-portable-review .jp-work>.jp-list{order:2;border-right:0;border-top:1px solid var(--jp-line)}
+ #join-portable-review .jp-fields-toggle{min-height:48px;padding:13px 17px}
+ #join-portable-review h2{font-size:25px;margin:8px 0}
+ #join-portable-review .jp-choices{gap:8px;margin-top:14px!important}
+ #join-portable-review .jp-choice{min-height:60px;padding:12px}
+ #join-portable-review .jp-choice-value{font-size:25px}
+ #join-portable-review .jp-reason{margin-top:12px;font-size:11px;line-height:1.5}
+ #join-portable-review .jp-reason p+p{margin-top:6px}
+ #join-portable-review .jp-summary small{font-size:11px}
+ #join-portable-review .jp-primary{min-height:48px}
+ #join-portable-review .jp-work>.jp-summary .jp-secondary{flex:0 0 98px}
+ #join-portable-review .jp-work>.jp-summary .jp-primary{flex:1 1 auto}
+ #join-portable-review .jp-notice:empty{display:none}
+}

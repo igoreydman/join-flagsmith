@@ -30,3 +30,17 @@ cloudflared tunnel --url http://127.0.0.1:4389 --no-autoupdate
 ```
 
 The official Cloudflare client can be installed by the agent from its official distribution. No Cloudflare account is required for this temporary quick tunnel. Read the capability path from the private state file and combine it with the printed HTTPS origin; never publish a workspace key. Test that actual external URL and a decision return before handing it over. Publish/verify remains a separate agent operation requiring existing authorization. A permanent service, custom domain, physical phone test and arbitrary client compatibility have not been established by this rehearsal.
+
+## Waiting agent and live continuation (loop029)
+
+The agent starts the private waiter **before** handing over the URL:
+
+```sh
+node rooms/scripts/watch-remote-review.mjs /private/path/review-state.json
+```
+
+The file is the same `JOIN_ANYWHERE_STATE` passed to the origin. The waiter exits with the room, accepted revision and result hash after the real CLI has resumed a new decision. It performs no preparation or native operation. The existing working agent then inspects the room, prepares and retrieves the result; native apply still needs that task's explicit publishing authority. The human only chooses and continues in the browser. `--latest` deliberately retrieves the last accepted event after an interrupted agent turn; inspect current state before continuing. A timeout leaves the review unchanged and can be resumed.
+
+Only after successful submission does the browser poll the capability-scoped status endpoint. It refreshes the allowlisted artifact when the actual room advances. Before submission it does not refresh away local choices. The UI distinguishes received, locally prepared, native prepared, applying, verified, and interrupted/changed states. A local JSON result never becomes native verification. Repeated identical accepted bundles return the recorded acknowledgment; stale or altered decisions must still pass the core revision/source/hash checks. The bridge serializes submissions, has a one-megabyte body limit, and defaults to a one-hour lifetime (`JOIN_ANYWHERE_TTL_MS` can change this). Expiry returns HTTP410; ask the agent for a new link. No native key, general workspace route, or apply endpoint is exposed.
+
+This is agent-owned temporary availability, not managed hosting: both local workspace and review origin, the HTTPS tunnel, and the agent continuation must remain available. Quick tunnels have no uptime guarantee and their URL changes when restarted. An offline phone may reconnect to the same unexpired link while those processes remain running. Physical-device use is not established by a390px browser test or an iOS simulator; report the exact surface exercised.
