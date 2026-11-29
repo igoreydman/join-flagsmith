@@ -4,7 +4,7 @@
 
 Join runs locally without a backend account. It brings human and agent intentions into one review before a JSON remote configuration reaches Flagsmith. It preserves independent field edits, makes competing values explicit, and returns the reviewed result to an authorized native workflow.
 
-[Get v1.3.2](https://github.com/igoreydman/join-flagsmith/releases/tag/v1.3.2) · [Full user and agent guide](rooms/README.md) · [Project setup skill](rooms/skills/flagsmith-project/SKILL.md)
+[Get v1.3.2](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/join-flagsmith-1.3.2.tgz) · [Full user and agent guide](rooms/README.md) · [Project setup skill](rooms/skills/flagsmith-project/SKILL.md)
 
 ![Interactive JSON review with independent intentions and explicit choices](docs/images/review-desktop.png)
 
@@ -18,6 +18,8 @@ Actual interactive export, optional Loom treatment, using an owned synthetic rev
 Browser viewport capture only. It does not establish real-device phone access or an inline artifact host.
 
 </details>
+
+Try the [public interactive presentation](https://join-for-flagsmith.tarpit-ai.chatgpt.site) or browse its [editable source](site/README.md). The website explains Join with sample data; use the downloaded tool or your existing agent for a connected review.
 
 ## The task it helps with
 
@@ -82,7 +84,7 @@ Mobile layout capture; the local service still needs a reachable authorized host
 
 ### Install the versioned archive into another project
 
-Download [`join-flagsmith-1.3.2.tgz`](https://github.com/igoreydman/join-flagsmith/releases/download/v1.3.2/join-flagsmith-1.3.2.tgz) from GitHub Releases, then run from the target project:
+Download [`join-flagsmith-1.3.2.tgz`](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/join-flagsmith-1.3.2.tgz) from the GitHub repository archive, then run from the target project:
 
 ```sh
 npm install /absolute/path/join-flagsmith-1.3.2.tgz
@@ -90,7 +92,7 @@ npx --no-install join-room init
 npx --no-install join-room serve
 ```
 
-Distribution is through this repository and its release archive. No npm registry publication is required. The [release checksum](https://github.com/igoreydman/join-flagsmith/releases/download/v1.3.2/SHA256SUMS) identifies the packaged asset.
+Distribution is through this repository and its versioned GitHub repository archive. No npm registry publication is required. The prior [tagged 1.3.1 release](https://github.com/igoreydman/join-flagsmith/releases/tag/v1.3.1) remains available. The [archive checksum](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/SHA256SUMS) identifies the packaged asset.
 
 ### Connect an agent to a JSON review
 

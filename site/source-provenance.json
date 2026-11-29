@@ -1,0 +1,7 @@
+{
+  "exportedFrom": "src/hero.html",
+  "exportMethod": "visualize render.py standalone export; authored content extracted, host dependencies removed, local state and site typography/project/evidence links added",
+  "fragmentSHA256": "e8df635ddccc8658c837e71748836019c0710377a66573872dbcb858bcba29f4",
+  "siteSHA256": "e61b29a87b64bb3bcccec9fc4657a51c5b26d022af5799d73ec814a50a0f373d",
+  "scope": "Public static product explanation. No native Flagsmith connection, installation or backend operations."
+}
