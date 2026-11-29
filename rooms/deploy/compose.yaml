@@ -1,0 +1,18 @@
+name: join-workspace
+services:
+  join:
+    build:
+      context: ../..
+      dockerfile: rooms/deploy/Dockerfile
+    ports:
+      - "127.0.0.1:${JOIN_PORT:-4331}:4331"
+    environment:
+      JOIN_HOST: 0.0.0.0
+      JOIN_DATA_DIR: /data
+      JOIN_PASSWORD: ${JOIN_PASSWORD:?Set JOIN_PASSWORD to a password of at least12 characters}
+      JOIN_PUBLIC_URL: ${JOIN_PUBLIC_URL:-http://localhost:4331}
+    volumes:
+      - workspace:/data
+    restart: unless-stopped
+volumes:
+  workspace:

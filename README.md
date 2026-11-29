@@ -67,6 +67,19 @@ Open the URL printed by `serve`. Initialization creates a private, Git-ignored `
 
 Native enabled state, targeting, variants and application-specific correctness remain outside this JSON value review. Keep your application tests.
 
+![Manual workspace inspecting actual contributor intentions and the verified native result](docs/images/manual-desktop.png)
+
+Actual manual workspace capture of an owned, disposable configuration after native verification. This is a different surface from the optional interactive export above.
+
+<details>
+<summary>Manual workspace at a mobile viewport</summary>
+
+<img src="docs/images/manual-mobile.png" alt="Manual review workspace at a 390-pixel browser viewport" width="390">
+
+Mobile layout capture; the local service still needs a reachable authorized host for phone access.
+
+</details>
+
 ### Install the versioned archive into another project
 
 Download [`join-flagsmith-1.3.0.tgz`](https://github.com/igoreydman/join-flagsmith/releases/download/v1.3.0/join-flagsmith-1.3.0.tgz) from GitHub Releases, then run from the target project:

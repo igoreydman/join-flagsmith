@@ -1,0 +1,37 @@
+name: flaggrid-stock
+x-flagsmith: &flagsmith
+  image: docker.flagsmith.com/flagsmith/flagsmith@sha256:48905c664152d8ae2c843ec9cee72ff197e7caff6e91b959bb851a235915ea35
+  env_file: ../../.env.stock
+  depends_on:
+    postgres:
+      condition: service_healthy
+services:
+  postgres:
+    image: postgres:15.5-alpine@sha256:934be6ae0a5bce0f607a5edc437e6bd606c074e595c28d4897845d6502823104
+    env_file: ../../.env.stock
+    environment:
+      POSTGRES_DB: flagsmith
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U postgres -d flagsmith]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  migrate:
+    <<: *flagsmith
+    command: migrate
+  app:
+    <<: *flagsmith
+    command: serve
+    ports: ["127.0.0.1:8004:8000"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  worker:
+    <<: *flagsmith
+    command: run-task-processor
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+volumes:
+  database:

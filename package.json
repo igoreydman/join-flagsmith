@@ -1,0 +1,26 @@
+{
+  "name": "join-flagsmith",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Local shared JSON change rooms for Flagsmith humans and agents.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "join-room": "rooms/agent.mjs"
+  },
+  "exports": {
+    ".": "./rooms/server.mjs",
+    "./merge": "./rooms/lib/merge.mjs"
+  },
+  "scripts": {
+    "start": "node rooms/agent.mjs serve",
+    "init": "node rooms/agent.mjs init",
+    "demo": "node rooms/start-demo.mjs",
+    "rooms": "node rooms/agent.mjs serve",
+    "rooms:demo": "node rooms/start-demo.mjs",
+    "test": "node --test rooms/test/*.test.mjs"
+  }
+}

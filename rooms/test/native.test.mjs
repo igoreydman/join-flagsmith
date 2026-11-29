@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {parseNativeJSON} from '../lib/native.mjs';
+test('the connector refuses native primitive values rather than silently changing their type',()=>{for(const value of [false,true,0,12,null,undefined])assert.throws(()=>parseNativeJSON(value),/JSON string/);assert.equal(parseNativeJSON('false'),false);assert.equal(parseNativeJSON('0'),0);assert.deepEqual(parseNativeJSON('{"value":12}'),{value:12});assert.throws(()=>parseNativeJSON('not-json'),/valid JSON/);});

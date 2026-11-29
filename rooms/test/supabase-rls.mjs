@@ -1,0 +1,13 @@
+// Real PostgreSQL RLS test in a fresh owned container; does not prove managed Auth/PostgREST.
+import {spawnSync} from 'node:child_process';import fs from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';
+const root=path.dirname(fileURLToPath(import.meta.url)),name='join-supabase-rls-'+process.pid,context=process.env.JOIN_TEST_DOCKER_CONTEXT??'colima-flagsmith-hackathon';
+const docker=(args,input)=>{const r=spawnSync('docker',['--context',context,...args],{input,encoding:'utf8',timeout:30000});if(r.status!==0)throw Error((r.stderr||r.stdout||r.error?.message||'Docker failed').trim());return r.stdout;};
+let created=false;const report={startedAt:new Date().toISOString(),kind:'Owned local PostgreSQL15 RLS engineering test, auth.uid helper emulated; managed Supabase Auth/PostgREST deployment not exercised',pass:false};
+try{docker(['run','--detach','--name',name,'--network','none','-e','POSTGRES_PASSWORD=owned-rls-test','postgres:15.5-alpine']);created=true;let ready=false;for(let n=0;n<40;n++){try{docker(['exec',name,'pg_isready','-U','postgres']);ready=true;break;}catch{await new Promise(r=>setTimeout(r,250));}}if(!ready)throw Error('Test database did not become ready.');
+const bootstrap=`create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`;
+docker(['exec','-i',name,'psql','-U','postgres','-v','ON_ERROR_STOP=1'],bootstrap);
+const migration=await fs.readFile(path.join(root,'../deploy/supabase.sql'),'utf8');report.migration=docker(['exec','-i',name,'psql','-U','postgres','-v','ON_ERROR_STOP=1'],migration);
+// Re-apply to verify the policy migration is repeatable.
+docker(['exec','-i',name,'psql','-U','postgres','-v','ON_ERROR_STOP=1'],migration);
+report.output=docker(['exec','-i',name,'psql','-U','postgres','-v','ON_ERROR_STOP=1'],await fs.readFile(path.join(root,'supabase-rls.sql'),'utf8'));report.pass=true;
+}catch(error){report.error=error.message;}finally{if(created)try{docker(['rm','--force',name]);report.containerRemoved=true;}catch(error){report.cleanupError=error.message;report.pass=false;}report.finishedAt=new Date().toISOString();if(process.env.JOIN_TEST_REPORT)await fs.writeFile(process.env.JOIN_TEST_REPORT,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));if(!report.pass)process.exitCode=1;}

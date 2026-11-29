@@ -1,0 +1,4 @@
+interface:
+  display_name: "Flagsmith project setup"
+  short_description: "Set up Flagsmith in an existing project and verify it"
+  default_prompt: "Use $flagsmith-project to set up Flagsmith in this project and recommend optional tools only if they help the actual task."
