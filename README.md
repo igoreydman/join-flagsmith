@@ -33,6 +33,8 @@ Suppose two contributors start with logging off, four workers, two retries and a
 | Worker limit: 6 or 8 | Show both authors' requests; choose explicitly |
 | Unrelated fields | Preserve the shared value |
 
+[Why this problem: primary reports, native responses and our controlled reproduction](docs/PROBLEM-EVIDENCE.md). We found three relevant public issue records by three distinct authors, including a maintainer; only one directly reports the same configuration-value overwrite. The count does not measure affected users or frequency.
+
 Bring the edited copies into the same review **before** their final whole-value write. Review the collected intentions, resolve the overlap, and continue with one combined result. Contributors can be people, agents, or both.
 
 ![Actual saved review with contributor intentions, preserved fields and a worker-limit decision](docs/images/shared-review-1.4.0.png)
