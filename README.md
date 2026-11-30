@@ -33,7 +33,7 @@ Suppose two contributors start with logging off, four workers, two retries and a
 | Worker limit: 6 or 8 | Show both authors' requests; choose explicitly |
 | Unrelated fields | Preserve the shared value |
 
-[Current problem evidence and controlled test scope](docs/PROBLEM-EVIDENCE.md): one recent related report concerns stale Change Requests. Our whole-JSON engineering test exercises a distinct, unprotected path. Older reports are historical background; affected-user counts, frequency and demand remain unknown.
+The controlled example shows Join keeping independent logging, retry and timeout edits while making the worker-limit disagreement explicit. The reviewed data can be inspected in the workspace or exported as a portable interactive review. [Test method and evidence boundaries](docs/PROBLEM-EVIDENCE.md) are available for optional technical review.
 
 Bring the edited copies into the same review **before** their final whole-value write. Review the collected intentions, resolve the overlap, and continue with one combined result. Contributors can be people, agents, or both.
 
