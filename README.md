@@ -33,7 +33,7 @@ Suppose two contributors start with logging off, four workers, two retries and a
 | Worker limit: 6 or 8 | Show both authors' requests; choose explicitly |
 | Unrelated fields | Preserve the shared value |
 
-[Why this problem: primary reports, native responses and our controlled reproduction](docs/PROBLEM-EVIDENCE.md). We found three relevant public issue records by three distinct authors, including a maintainer; only one directly reports the same configuration-value overwrite. The count does not measure affected users or frequency.
+[Current problem evidence and controlled test scope](docs/PROBLEM-EVIDENCE.md): one recent related report concerns stale Change Requests. Our whole-JSON engineering test exercises a distinct, unprotected path. Older reports are historical background; affected-user counts, frequency and demand remain unknown.
 
 Bring the edited copies into the same review **before** their final whole-value write. Review the collected intentions, resolve the overlap, and continue with one combined result. Contributors can be people, agents, or both.
 
