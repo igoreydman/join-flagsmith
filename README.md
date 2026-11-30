@@ -6,9 +6,11 @@ People and agents can edit separate copies of the same Flagsmith JSON configurat
 
 [Get v1.4.0](https://raw.githubusercontent.com/igoreydman/join-flagsmith/main/releases/join-flagsmith-1.4.0.tgz) · [Try the interactive explanation](https://join-for-flagsmith.tarpit-ai.chatgpt.site) · [Full guide](rooms/README.md) · [Agent setup skill](rooms/skills/flagsmith-project/SKILL.md)
 
-![Current Join interface collecting two authored requests into one pre-write review](docs/images/hero-1.4.0.png)
+**Example app settings, shown in Join.** A separate app processes background jobs. Its **worker limit** sets how many jobs that app can run at once. Flagsmith stores these settings; Join reviews proposed edits.
 
-Actual interface capture. The hosted explanation offers the current collected-review walkthrough, exact reviewed JSON download and agent/manual setup. It uses a recorded controlled case and does not connect to your private backend or write to Flagsmith.
+![Join reviewing settings belonging to a separate example app](docs/images/hero-1.4.0.png)
+
+Actual interface capture from a controlled case. The hosted explanation uses a simplified illustrative logging/retry example, with reviewed JSON download and agent/manual setup. It does not connect to your private backend or write to Flagsmith.
 
 ## Start in your project
 
@@ -24,20 +26,24 @@ The [bundled skill](rooms/skills/flagsmith-project/SKILL.md) gives the existing 
 
 ## What the review preserves
 
-Suppose two contributors start with logging off, four workers, two retries and a 1.5-second timeout. One enables structured logging and requests six workers. The other requests eight workers, three retries and a two-second timeout. Join keeps the independent logging, retry and timeout edits and asks which worker value to use.
+Two contributors edit the example app’s settings from the same starting value: logging off, a limit of four simultaneous background jobs, two retries and a 1.5-second timeout. One enables diagnostic logs and requests a six-job limit. The other requests an eight-job limit, three retries and a two-second timeout. Saving the second whole copy could undo the first contributor’s logging edit. Join keeps the independent edits and presents the competing job limits for review.
+
+**Six and eight are requests for the example app’s job limit. They are not limits on Join or its agents.**
 
 | Configuration | Result |
 | --- | --- |
 | Structured logging | Keep the first contributor's enabled value |
 | Retries and timeout | Keep the second contributor's updates |
-| Worker limit: 6 or 8 | Show both authors' requests; choose explicitly |
+| Example app’s worker limit: 6 or 8 jobs at once | Show both authors' requests; choose explicitly |
 | Unrelated fields | Preserve the shared value |
 
 The controlled example shows Join keeping independent logging, retry and timeout edits while making the worker-limit disagreement explicit. The reviewed data can be inspected in the workspace or exported as a portable interactive review. [Test method and evidence boundaries](docs/PROBLEM-EVIDENCE.md) are available for optional technical review.
 
 Bring the edited copies into the same review **before** their final whole-value write. Review the collected intentions, resolve the overlap, and continue with one combined result. Contributors can be people, agents, or both.
 
-![Actual saved review with contributor intentions, preserved fields and a worker-limit decision](docs/images/shared-review-1.4.0.png)
+**Below: Join reviewing the separate example app’s settings.** The worker-limit decision concerns that app’s background jobs.
+
+![Join reviewing the example app’s preserved edits and competing background-job limits](docs/images/shared-review-1.4.0.png)
 
 Flagsmith remains the source of flag evaluation, native permissions and publication approvals. Join adds a field-intention review for JSON values. Native [Change Requests](https://docs.flagsmith.com/administration-and-security/governance-and-compliance/change-requests) may already cover your approval task; keep those controls and your application tests.
 
